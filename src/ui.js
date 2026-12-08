@@ -21,6 +21,7 @@ const beaufort = (v) => {
 const ICON = {
   sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   tune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>',
   bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/></svg>',
 };
 
@@ -38,6 +39,7 @@ export class UI {
           ${Object.keys(PRESETS).map((k) => `<button role="tab" data-preset="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}
         </nav>
         <div class="tools pill">
+          <a class="icon home" href="../house/" title="Назад у будинок" aria-label="Назад у будинок">${ICON.home}</a>
           <button class="icon strike" title="Lightning strike (L)" aria-label="Lightning strike">${ICON.bolt}</button>
           <button class="icon sound muted" title="Sound (M)" aria-label="Sound">${ICON.sound}</button>
           <button class="icon tune" title="Tune (T)" aria-label="Tune">${ICON.tune}</button>
@@ -75,6 +77,10 @@ export class UI {
     }));
     const tune = this.root.querySelector('.tune');
     tune.addEventListener('click', () => this.root.classList.toggle('open'));
+    // назад у будинок: вкладку, яку відкрив будинок (тап по картині), просто закриваємо — будинок лишився відкритим; інакше — перехід
+    this.root.querySelector('.home').addEventListener('click', (e) => {
+      if (history.length < 2 && /\/house\//.test(document.referrer)) { window.close(); if (window.closed) e.preventDefault(); }
+    });
     this.root.querySelector('.sound').addEventListener('click', () => this.toggleSound());
     this.root.querySelector('.strike').addEventListener('click', () => this.app.lightning.trigger(this.app.cam, { base: W.state.cloudBase }));
     window.addEventListener('keydown', (e) => {
@@ -152,6 +158,7 @@ export const UI_CSS = `
 .icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; color: var(--mute); transition: color 0.25s, background 0.25s; }
 .icon:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
 .icon svg { width: 17px; height: 17px; }
+a.icon { text-decoration: none; cursor: pointer; }
 .sound .mute { display: none; }
 .sound.muted .mute { display: inline; }
 .sound.muted .wave { display: none; }
