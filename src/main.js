@@ -104,11 +104,35 @@ export class App {
     this.canvas.addEventListener('wheel', (e) => {
       this.cam.eye = clamp(this.cam.eye * Math.exp(e.deltaY * 0.001), 1.5, 400);
     }, { passive: true });
+    // клавіші: WASD — рух над водою, Q/E — нижче/вище, стрілки — поворот і нахил, Shift — швидше
+    this.keys = new Set();
+    const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+    window.addEventListener('keydown', (e) => { this.fast = e.shiftKey; if (e.target.tagName !== 'INPUT' && MOVE.has(e.code)) { this.keys.add(e.code); e.preventDefault(); } });
+    window.addEventListener('keyup', (e) => { this.fast = e.shiftKey; this.keys.delete(e.code); });
+    window.addEventListener('blur', () => this.keys.clear());
+  }
+
+  // рух з клавіш: швидкість росте з висотою (біля води — як човен, з висоти — як дрон), з легкою інерцією
+  steer(dt) {
+    const c = this.cam, K = this.keys, k = (code) => (K.has(code) ? 1 : 0);
+    c.yaw += (k('ArrowRight') - k('ArrowLeft')) * 1.2 * dt;
+    c.pitch = clamp(c.pitch + (k('ArrowUp') - k('ArrowDown')) * 0.8 * dt, -1.2, 1.2);
+    c.eye = clamp(c.eye * Math.exp((k('KeyE') - k('KeyQ')) * 1.1 * dt), 1.5, 400);
+    const f = k('KeyW') - k('KeyS'), r = k('KeyD') - k('KeyA'), n = Math.hypot(f, r) || 1;
+    const V = (6 + c.eye * 0.6) * (this.fast ? 4 : 1);
+    const fx = Math.cos(c.yaw), fz = Math.sin(c.yaw);   // уперед; праворуч — (-fz, fx)
+    const want = [(f * fx - r * fz) / n * V, (f * fz + r * fx) / n * V];
+    this.vel = this.vel || [0, 0];
+    const a = 1 - Math.exp(-dt * 3);
+    this.vel = [this.vel[0] + (want[0] - this.vel[0]) * a, this.vel[1] + (want[1] - this.vel[1]) * a];
+    const L = 20000; // далі — уже втрата точності чисел у шейдерах
+    c.base = [clamp(c.base[0] + this.vel[0] * dt, -L, L), clamp(c.base[1] + this.vel[1] * dt, -L, L)];
   }
 
   // Floating camera: heave, pitch and roll with the sea (a small boat responds to waves longer
   // than itself, so the probe samples a mip level matching an ~8 m hull).
   updateCamera(dt) {
+    this.steer(dt);
     const c = this.cam;
     const ot = this.ocean.textures();
     const r = this.probe.run(ot, c.base, 8, RENDER_MODE);

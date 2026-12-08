@@ -33,7 +33,7 @@ export class UI {
     this.root.className = 'ui';
     this.root.innerHTML = `
       <div class="mark">Open Water</div>
-      <div class="hint">Drag to look · Scroll to rise or sink</div>
+      <div class="hint">WASD — рух · Q/E — нижче/вище · стрілки або миша — огляд · Shift — швидше · колесо — висота</div>
       <div class="dock">
         <nav class="presets pill" role="tablist">
           ${Object.keys(PRESETS).map((k) => `<button role="tab" data-preset="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}
