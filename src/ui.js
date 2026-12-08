@@ -39,7 +39,6 @@ export class UI {
           ${Object.keys(PRESETS).map((k) => `<button role="tab" data-preset="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}
         </nav>
         <div class="tools pill">
-          <a class="icon home" href="../house/" title="Назад у будинок" aria-label="Назад у будинок">${ICON.home}</a>
           <button class="icon strike" title="Lightning strike (L)" aria-label="Lightning strike">${ICON.bolt}</button>
           <button class="icon sound muted" title="Sound (M)" aria-label="Sound">${ICON.sound}</button>
           <button class="icon tune" title="Tune (T)" aria-label="Tune">${ICON.tune}</button>
@@ -77,8 +76,12 @@ export class UI {
     }));
     const tune = this.root.querySelector('.tune');
     tune.addEventListener('click', () => this.root.classList.toggle('open'));
-    // назад у будинок: вкладку, яку відкрив будинок (тап по картині), просто закриваємо — будинок лишився відкритим; інакше — перехід
-    this.root.querySelector('.home').addEventListener('click', (e) => {
+    // назад у будинок — окрема кнопка праворуч угорі, поза панеллю (та ховається, поки мишу не рухають):
+    // вкладку, яку відкрив будинок (тап по картині), просто закриваємо — будинок лишився відкритим; інакше — перехід
+    const home = document.createElement('a');
+    home.className = 'home'; home.href = '../house/'; home.title = home.ariaLabel = 'Назад у будинок'; home.innerHTML = ICON.home;
+    document.body.appendChild(home);
+    home.addEventListener('click', (e) => {
       if (history.length < 2 && /\/house\//.test(document.referrer)) { window.close(); if (window.closed) e.preventDefault(); }
     });
     this.root.querySelector('.sound').addEventListener('click', () => this.toggleSound());
@@ -158,7 +161,11 @@ export const UI_CSS = `
 .icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; color: var(--mute); transition: color 0.25s, background 0.25s; }
 .icon:hover { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
 .icon svg { width: 17px; height: 17px; }
-a.icon { text-decoration: none; cursor: pointer; }
+a.home { position: fixed; top: 16px; right: 16px; z-index: 10; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px;
+  color: var(--ink, #fff); background: var(--glass, rgba(10,14,20,.45)); border: 1px solid var(--line, rgba(255,255,255,.18)); text-decoration: none; opacity: .75;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: opacity .25s; }
+a.home:hover { opacity: 1; }
+a.home svg { width: 18px; height: 18px; }
 .sound .mute { display: none; }
 .sound.muted .mute { display: inline; }
 .sound.muted .wave { display: none; }
